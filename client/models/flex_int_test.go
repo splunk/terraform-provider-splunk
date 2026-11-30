@@ -185,7 +185,7 @@ func TestSavedSearchObject_Splunk10StringFields(t *testing.T) {
 	if err := json.Unmarshal([]byte(enterpriseJSON), &obj); err != nil {
 		t.Fatalf("Unmarshal Splunk 10 response: %v", err)
 	}
-	if !obj.ActionEmailReportIncludeSplunkLogo {
+	if obj.ActionEmailReportIncludeSplunkLogo == nil || !*obj.ActionEmailReportIncludeSplunkLogo {
 		t.Errorf("ActionEmailReportIncludeSplunkLogo: got false, want true")
 	}
 	if obj.ActionPopulateLookupMaxTime != 300 {
@@ -252,7 +252,7 @@ func TestSavedSearchObject_ReportIncludeSplunkLogoBool(t *testing.T) {
 		if err := json.Unmarshal([]byte(payload), &obj); err != nil {
 			t.Fatalf("Unmarshal %s: %v", input, err)
 		}
-		if obj.ActionEmailReportIncludeSplunkLogo {
+		if obj.ActionEmailReportIncludeSplunkLogo == nil || *obj.ActionEmailReportIncludeSplunkLogo {
 			t.Errorf("Unmarshal %s: got true, want false", input)
 		}
 	}

@@ -1469,7 +1469,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_email_include_view_link", entry.Content.ActionEmailIncludeViewLink); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_inline", entry.Content.ActionEmailInline); err != nil {
+	if err = d.Set("action_email_inline", boolFromPtr(entry.Content.ActionEmailInline)); err != nil {
 		return err
 	}
 	if err = d.Set("action_email_mailserver", entry.Content.ActionEmailMailserver); err != nil {
@@ -1496,7 +1496,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_email_report_cid_font_list", entry.Content.ActionEmailReportCIDFontList); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_report_include_splunk_logo", entry.Content.ActionEmailReportIncludeSplunkLogo); err != nil {
+	if err = d.Set("action_email_report_include_splunk_logo", flexBoolFromPtr(entry.Content.ActionEmailReportIncludeSplunkLogo)); err != nil {
 		return err
 	}
 	if err = d.Set("action_email_report_paper_orientation", entry.Content.ActionEmailReportPaperOrientation); err != nil {
@@ -1505,7 +1505,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_email_report_paper_size", entry.Content.ActionEmailReportPaperSize); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_report_server_enabled", entry.Content.ActionEmailReportServerEnabled); err != nil {
+	if err = d.Set("action_email_report_server_enabled", boolFromPtr(entry.Content.ActionEmailReportServerEnabled)); err != nil {
 		return err
 	}
 	if err = d.Set("action_email_report_server_url", entry.Content.ActionEmailReportServerURL); err != nil {
@@ -1514,10 +1514,10 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_email_send_csv", entry.Content.ActionEmailSendCSV); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_send_pdf", entry.Content.ActionEmailSendPDF); err != nil {
+	if err = d.Set("action_email_send_pdf", boolFromPtr(entry.Content.ActionEmailSendPDF)); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_send_results", entry.Content.ActionEmailSendResults); err != nil {
+	if err = d.Set("action_email_send_results", boolFromPtr(entry.Content.ActionEmailSendResults)); err != nil {
 		return err
 	}
 	if err = d.Set("action_email_subject", entry.Content.ActionEmailSubject); err != nil {
@@ -1526,25 +1526,25 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_email_to", entry.Content.ActionEmailTo); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_track_alert", entry.Content.ActionEmailTrackAlert); err != nil {
+	if err = d.Set("action_email_track_alert", boolFromPtr(entry.Content.ActionEmailTrackAlert)); err != nil {
 		return err
 	}
 	if err = d.Set("action_email_ttl", entry.Content.ActionEmailTTL); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_use_ssl", entry.Content.ActionEmailUseSSL); err != nil {
+	if err = d.Set("action_email_use_ssl", boolFromPtr(entry.Content.ActionEmailUseSSL)); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_use_tls", entry.Content.ActionEmailUseTLS); err != nil {
+	if err = d.Set("action_email_use_tls", boolFromPtr(entry.Content.ActionEmailUseTLS)); err != nil {
 		return err
 	}
-	if err = d.Set("action_email_width_sort_columns", entry.Content.ActionEmailWidthSortColumns); err != nil {
+	if err = d.Set("action_email_width_sort_columns", boolFromPtr(entry.Content.ActionEmailWidthSortColumns)); err != nil {
 		return err
 	}
 	if err = d.Set("action_pagerduty_integration_url", entry.Content.ActionPagerdutyIntegrationURL); err != nil {
 		return err
 	}
-	if err = d.Set("action_populate_lookup", entry.Content.ActionPopulateLookup); err != nil {
+	if err = d.Set("action_populate_lookup", boolFromPtr(entry.Content.ActionPopulateLookup)); err != nil {
 		return err
 	}
 	if err = d.Set("action_populate_lookup_command", entry.Content.ActionPopulateLookupCommand); err != nil {
@@ -1562,13 +1562,13 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_populate_lookup_max_time", entry.Content.ActionPopulateLookupMaxTime); err != nil {
 		return err
 	}
-	if err = d.Set("action_populate_lookup_track_alert", entry.Content.ActionPopulateLookupTrackAlert); err != nil {
+	if err = d.Set("action_populate_lookup_track_alert", boolFromPtr(entry.Content.ActionPopulateLookupTrackAlert)); err != nil {
 		return err
 	}
 	if err = d.Set("action_populate_lookup_ttl", entry.Content.ActionPopulateLookupTTL); err != nil {
 		return err
 	}
-	if err = d.Set("action_rss", entry.Content.ActionRSS); err != nil {
+	if err = d.Set("action_rss", boolFromPtr(entry.Content.ActionRSS)); err != nil {
 		return err
 	}
 	if err = d.Set("action_rss_command", entry.Content.ActionRSSCommand); err != nil {
@@ -1583,13 +1583,13 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_rss_max_time", entry.Content.ActionRSSMaxTime); err != nil {
 		return err
 	}
-	if err = d.Set("action_rss_track_alert", entry.Content.ActionRSSTrackAlert); err != nil {
+	if err = d.Set("action_rss_track_alert", boolFromPtr(entry.Content.ActionRSSTrackAlert)); err != nil {
 		return err
 	}
 	if err = d.Set("action_rss_ttl", entry.Content.ActionRSSTTL); err != nil {
 		return err
 	}
-	if err = d.Set("action_script", entry.Content.ActionScript); err != nil {
+	if err = d.Set("action_script", boolFromPtr(entry.Content.ActionScript)); err != nil {
 		return err
 	}
 	if err = d.Set("action_script_command", entry.Content.ActionScriptCommand); err != nil {
@@ -1607,13 +1607,13 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_script_max_time", entry.Content.ActionScriptMaxTime); err != nil {
 		return err
 	}
-	if err = d.Set("action_script_track_alert", entry.Content.ActionScriptTrackAlert); err != nil {
+	if err = d.Set("action_script_track_alert", boolFromPtr(entry.Content.ActionScriptTrackAlert)); err != nil {
 		return err
 	}
 	if err = d.Set("action_script_ttl", entry.Content.ActionScriptTTL); err != nil {
 		return err
 	}
-	if err = d.Set("action_summary_index", entry.Content.ActionSummaryIndex); err != nil {
+	if err = d.Set("action_summary_index", boolFromPtr(entry.Content.ActionSummaryIndex)); err != nil {
 		return err
 	}
 	if err = d.Set("action_summary_index_name", entry.Content.ActionSummaryIndexName); err != nil {
@@ -1625,7 +1625,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_summary_index_hostname", entry.Content.ActionSummaryIndexHostname); err != nil {
 		return err
 	}
-	if err = d.Set("action_summary_index_inline", entry.Content.ActionSummaryIndexInline); err != nil {
+	if err = d.Set("action_summary_index_inline", boolFromPtr(entry.Content.ActionSummaryIndexInline)); err != nil {
 		return err
 	}
 	if err = d.Set("action_summary_index_max_results", entry.Content.ActionSummaryIndexMaxResults); err != nil {
@@ -1634,7 +1634,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_summary_index_max_time", entry.Content.ActionSummaryIndexMaxTime); err != nil {
 		return err
 	}
-	if err = d.Set("action_summary_index_track_alert", entry.Content.ActionSummaryIndexTrackAlert); err != nil {
+	if err = d.Set("action_summary_index_track_alert", boolFromPtr(entry.Content.ActionSummaryIndexTrackAlert)); err != nil {
 		return err
 	}
 	if err = d.Set("action_summary_index_ttl", entry.Content.ActionSummaryIndexTTL); err != nil {
@@ -1791,7 +1791,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("action_run_aiagent_param_prompt", entry.Content.ActionRunAiagentParamPrompt); err != nil {
 		return err
 	}
-	if err = d.Set("alert_digest_mode", entry.Content.AlertDigestMode); err != nil {
+	if err = d.Set("alert_digest_mode", boolFromPtr(entry.Content.AlertDigestMode)); err != nil {
 		return err
 	}
 	if err = d.Set("alert_expires", entry.Content.AlertExpires); err != nil {
@@ -1800,7 +1800,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("alert_severity", entry.Content.AlertSeverity); err != nil {
 		return err
 	}
-	if err = d.Set("alert_suppress", entry.Content.AlertSuppress); err != nil {
+	if err = d.Set("alert_suppress", boolFromPtr(entry.Content.AlertSuppress)); err != nil {
 		return err
 	}
 	if err = d.Set("alert_suppress_fields", entry.Content.AlertSuppressFields); err != nil {
@@ -1809,7 +1809,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("alert_suppress_period", entry.Content.AlertSuppressPeriod); err != nil {
 		return err
 	}
-	if err = d.Set("alert_track", entry.Content.AlertTrack); err != nil {
+	if err = d.Set("alert_track", boolFromPtr(entry.Content.AlertTrack)); err != nil {
 		return err
 	}
 	if err = d.Set("alert_comparator", entry.Content.AlertComparator); err != nil {
@@ -1828,7 +1828,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 		return err
 	}
 
-	if err = d.Set("auto_summarize", entry.Content.AutoSummarize); err != nil {
+	if err = d.Set("auto_summarize", boolFromPtr(entry.Content.AutoSummarize)); err != nil {
 		return err
 	}
 	if err = d.Set("auto_summarize_command", entry.Content.AutoSummarizeCommand); err != nil {
@@ -1873,7 +1873,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("description", entry.Content.Description); err != nil {
 		return err
 	}
-	if err = d.Set("disabled", entry.Content.Disabled); err != nil {
+	if err = d.Set("disabled", boolFromPtr(entry.Content.Disabled)); err != nil {
 		return err
 	}
 	if err = d.Set("dispatch_buckets", entry.Content.DispatchBuckets); err != nil {
@@ -1888,7 +1888,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("dispatch_index_latest", entry.Content.DispatchIndexLatest); err != nil {
 		return err
 	}
-	if err = d.Set("dispatch_indexed_realtime", entry.Content.DispatchIndexedRealtime); err != nil {
+	if err = d.Set("dispatch_indexed_realtime", boolFromPtr(entry.Content.DispatchIndexedRealtime)); err != nil {
 		return err
 	}
 	if err = d.Set("dispatch_indexed_realtime_offset", entry.Content.DispatchIndexedRealtimeOffset); err != nil {
@@ -1900,7 +1900,7 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("dispatch_latest_time", entry.Content.DispatchLatestTime); err != nil {
 		return err
 	}
-	if err = d.Set("dispatch_lookups", entry.Content.DispatchLookups); err != nil {
+	if err = d.Set("dispatch_lookups", boolFromPtr(entry.Content.DispatchLookups)); err != nil {
 		return err
 	}
 	if err = d.Set("dispatch_max_count", entry.Content.DispatchMaxCount); err != nil {
@@ -1912,13 +1912,13 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("dispatch_reduce_freq", entry.Content.DispatchReduceFreq); err != nil {
 		return err
 	}
-	if err = d.Set("dispatch_rt_backfill", entry.Content.DispatchRtBackfill); err != nil {
+	if err = d.Set("dispatch_rt_backfill", boolFromPtr(entry.Content.DispatchRtBackfill)); err != nil {
 		return err
 	}
 	if err = d.Set("dispatch_rt_maximum_span", entry.Content.DispatchRtMaximumSpan); err != nil {
 		return err
 	}
-	if err = d.Set("dispatch_spawn_process", entry.Content.DispatchSpawnProcess); err != nil {
+	if err = d.Set("dispatch_spawn_process", boolFromPtr(entry.Content.DispatchSpawnProcess)); err != nil {
 		return err
 	}
 	if err = d.Set("dispatch_time_format", entry.Content.DispatchTimeFormat); err != nil {
@@ -1930,16 +1930,16 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("display_view", entry.Content.DisplayView); err != nil {
 		return err
 	}
-	if err = d.Set("is_scheduled", entry.Content.IsScheduled); err != nil {
+	if err = d.Set("is_scheduled", boolFromPtr(entry.Content.IsScheduled)); err != nil {
 		return err
 	}
-	if err = d.Set("is_visible", entry.Content.IsVisible); err != nil {
+	if err = d.Set("is_visible", boolFromPtr(entry.Content.IsVisible)); err != nil {
 		return err
 	}
 	if err = d.Set("max_concurrent", entry.Content.MaxConcurrent); err != nil {
 		return err
 	}
-	if err = d.Set("realtime_schedule", entry.Content.RealtimeSchedule); err != nil {
+	if err = d.Set("realtime_schedule", boolFromPtr(entry.Content.RealtimeSchedule)); err != nil {
 		return err
 	}
 	if err = d.Set("request_ui_dispatch_app", entry.Content.RequestUIDispatchApp); err != nil {
@@ -1948,10 +1948,10 @@ func savedSearchesRead(d *schema.ResourceData, meta interface{}) error {
 	if err = d.Set("request_ui_dispatch_view", entry.Content.RequestUIDispatchView); err != nil {
 		return err
 	}
-	if err = d.Set("restart_on_searchpeer_add", entry.Content.RestartOnSearchPeerAdd); err != nil {
+	if err = d.Set("restart_on_searchpeer_add", boolFromPtr(entry.Content.RestartOnSearchPeerAdd)); err != nil {
 		return err
 	}
-	if err = d.Set("run_on_startup", entry.Content.RunOnStartup); err != nil {
+	if err = d.Set("run_on_startup", boolFromPtr(entry.Content.RunOnStartup)); err != nil {
 		return err
 	}
 	if err = d.Set("schedule_window", entry.Content.ScheduleWindow); err != nil {
@@ -2043,6 +2043,38 @@ func savedSearchesClearedKeys(d *schema.ResourceData) []string {
 	return keys
 }
 
+// optionalBool returns a pointer to the attribute value only when the value is
+// known: set in the configuration, or already in state. An unset
+// Optional+Computed attribute returns nil so the key is not sent and Splunk
+// applies its own default. Sending the zero value would override defaults that
+// are true, such as realtime_schedule and dispatch.spawn_process.
+func optionalBool(d *schema.ResourceData, key string) *bool {
+	// GetOkExists is deprecated but is the only way to tell false from unset.
+	v, ok := d.GetOkExists(key) //nolint:staticcheck
+	if !ok {
+		return nil
+	}
+	b := v.(bool)
+	return &b
+}
+
+func optionalFlexBool(d *schema.ResourceData, key string) *models.FlexBool {
+	b := optionalBool(d, key)
+	if b == nil {
+		return nil
+	}
+	f := models.FlexBool(*b)
+	return &f
+}
+
+func boolFromPtr(b *bool) bool {
+	return b != nil && *b
+}
+
+func flexBoolFromPtr(b *models.FlexBool) bool {
+	return b != nil && bool(*b)
+}
+
 func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.SavedSearchObject) {
 	schedulePriority := d.Get("schedule_priority").(string)
 	if d.Get("ignore_schedule_priority").(bool) {
@@ -2065,7 +2097,7 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		ActionEmailIncludeTrigger:                          models.FlexInt(d.Get("action_email_include_trigger").(int)),
 		ActionEmailIncludeTriggerTime:                      models.FlexInt(d.Get("action_email_include_trigger_time").(int)),
 		ActionEmailIncludeViewLink:                         models.FlexInt(d.Get("action_email_include_view_link").(int)),
-		ActionEmailInline:                                  d.Get("action_email_inline").(bool),
+		ActionEmailInline:                                  optionalBool(d, "action_email_inline"),
 		ActionEmailMailserver:                              d.Get("action_email_mailserver").(string),
 		ActionEmailMaxResults:                              d.Get("action_email_max_results").(int),
 		ActionEmailMaxTime:                                 d.Get("action_email_max_time").(string),
@@ -2074,21 +2106,21 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		ActionEmailPDFView:                                 d.Get("action_email_pdfview").(string),
 		ActionEmailPreprocessResults:                       d.Get("action_email_preprocess_results").(string),
 		ActionEmailReportCIDFontList:                       d.Get("action_email_report_cid_font_list").(string),
-		ActionEmailReportIncludeSplunkLogo:                 models.FlexBool(d.Get("action_email_report_include_splunk_logo").(bool)),
+		ActionEmailReportIncludeSplunkLogo:                 optionalFlexBool(d, "action_email_report_include_splunk_logo"),
 		ActionEmailReportPaperOrientation:                  d.Get("action_email_report_paper_orientation").(string),
 		ActionEmailReportPaperSize:                         d.Get("action_email_report_paper_size").(string),
-		ActionEmailReportServerEnabled:                     d.Get("action_email_report_server_enabled").(bool),
+		ActionEmailReportServerEnabled:                     optionalBool(d, "action_email_report_server_enabled"),
 		ActionEmailReportServerURL:                         d.Get("action_email_report_server_url").(string),
 		ActionEmailSendCSV:                                 models.FlexInt(d.Get("action_email_send_csv").(int)),
-		ActionEmailSendPDF:                                 d.Get("action_email_send_pdf").(bool),
-		ActionEmailSendResults:                             d.Get("action_email_send_results").(bool),
+		ActionEmailSendPDF:                                 optionalBool(d, "action_email_send_pdf"),
+		ActionEmailSendResults:                             optionalBool(d, "action_email_send_results"),
 		ActionEmailSubject:                                 d.Get("action_email_subject").(string),
 		ActionEmailTo:                                      d.Get("action_email_to").(string),
-		ActionEmailTrackAlert:                              d.Get("action_email_track_alert").(bool),
+		ActionEmailTrackAlert:                              optionalBool(d, "action_email_track_alert"),
 		ActionEmailTTL:                                     d.Get("action_email_ttl").(string),
-		ActionEmailUseSSL:                                  d.Get("action_email_use_ssl").(bool),
-		ActionEmailUseTLS:                                  d.Get("action_email_use_tls").(bool),
-		ActionEmailWidthSortColumns:                        d.Get("action_email_width_sort_columns").(bool),
+		ActionEmailUseSSL:                                  optionalBool(d, "action_email_use_ssl"),
+		ActionEmailUseTLS:                                  optionalBool(d, "action_email_use_tls"),
+		ActionEmailWidthSortColumns:                        optionalBool(d, "action_email_width_sort_columns"),
 		ActionPagerdutyIntegrationURL:                      d.Get("action_pagerduty_integration_url").(string),
 		ActionPagerdutyIntegrationURLOverride:              d.Get("action_pagerduty_integration_url_override").(string),
 		ActionPagerdutyParamCustDetails:                    d.Get("action_pagerduty_custom_details").(string),
@@ -2099,20 +2131,20 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		ActionPopulateLookupHostname:                       d.Get("action_populate_lookup_hostname").(string),
 		ActionPopulateLookupMaxResults:                     d.Get("action_populate_lookup_max_results").(int),
 		ActionPopulateLookupMaxTime:                        models.FlexDuration(d.Get("action_populate_lookup_max_time").(int)),
-		ActionPopulateLookupTrackAlert:                     d.Get("action_populate_lookup_track_alert").(bool),
+		ActionPopulateLookupTrackAlert:                     optionalBool(d, "action_populate_lookup_track_alert"),
 		ActionPopulateLookupTTL:                            d.Get("action_populate_lookup_ttl").(string),
 		ActionRSSCommand:                                   d.Get("action_rss_command").(string),
 		ActionRSSHostname:                                  d.Get("action_rss_hostname").(string),
 		ActionRSSMaxResults:                                d.Get("action_rss_max_results").(int),
 		ActionRSSMaxTime:                                   models.FlexDuration(d.Get("action_rss_max_time").(int)),
-		ActionRSSTrackAlert:                                d.Get("action_rss_track_alert").(bool),
+		ActionRSSTrackAlert:                                optionalBool(d, "action_rss_track_alert"),
 		ActionRSSTTL:                                       d.Get("action_rss_ttl").(string),
 		ActionScriptCommand:                                d.Get("action_script_command").(string),
 		ActionScriptFilename:                               d.Get("action_script_filename").(string),
 		ActionScriptHostname:                               d.Get("action_script_hostname").(string),
 		ActionScriptMaxResults:                             d.Get("action_script_max_results").(int),
 		ActionScriptMaxTime:                                models.FlexDuration(d.Get("action_script_max_time").(int)),
-		ActionScriptTrackAlert:                             d.Get("action_script_track_alert").(bool),
+		ActionScriptTrackAlert:                             optionalBool(d, "action_script_track_alert"),
 		ActionScriptTTL:                                    d.Get("action_script_ttl").(string),
 		ActionSnowEventParamAccount:                        d.Get("action_snow_event_param_account").(string),
 		ActionSnowEventParamNode:                           d.Get("action_snow_event_param_node").(string),
@@ -2123,14 +2155,14 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		ActionSnowEventParamCiIdentifier:                   d.Get("action_snow_event_param_ci_identifier").(string),
 		ActionSnowEventParamCustomFields:                   d.Get("action_snow_event_param_custom_fields").(string),
 		ActionSnowEventParamAdditionalInfo:                 d.Get("action_snow_event_param_additional_info").(string),
-		ActionSummaryIndex:                                 d.Get("action_summary_index").(bool),
+		ActionSummaryIndex:                                 optionalBool(d, "action_summary_index"),
 		ActionSummaryIndexCommand:                          d.Get("action_summary_index_command").(string),
 		ActionSummaryIndexHostname:                         d.Get("action_summary_index_hostname").(string),
-		ActionSummaryIndexInline:                           d.Get("action_summary_index_inline").(bool),
+		ActionSummaryIndexInline:                           optionalBool(d, "action_summary_index_inline"),
 		ActionSummaryIndexMaxResults:                       d.Get("action_summary_index_max_results").(int),
 		ActionSummaryIndexMaxTime:                          models.FlexDuration(d.Get("action_summary_index_max_time").(int)),
 		ActionSummaryIndexName:                             d.Get("action_summary_index_name").(string),
-		ActionSummaryIndexTrackAlert:                       d.Get("action_summary_index_track_alert").(bool),
+		ActionSummaryIndexTrackAlert:                       optionalBool(d, "action_summary_index_track_alert"),
 		ActionSummaryIndexTTL:                              d.Get("action_summary_index_ttl").(string),
 		ActionLogEvent:                                     d.Get("action_logevent").(string),
 		ActionLogEventParamEvent:                           d.Get("action_logevent_param_event").(string),
@@ -2183,17 +2215,17 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		ActionRunAiagentParamPrompt:                        d.Get("action_run_aiagent_param_prompt").(string),
 		AlertComparator:                                    d.Get("alert_comparator").(string),
 		AlertCondition:                                     d.Get("alert_condition").(string),
-		AlertDigestMode:                                    d.Get("alert_digest_mode").(bool),
+		AlertDigestMode:                                    optionalBool(d, "alert_digest_mode"),
 		AlertExpires:                                       d.Get("alert_expires").(string),
 		AlertSeverity:                                      d.Get("alert_severity").(int),
-		AlertSuppress:                                      d.Get("alert_suppress").(bool),
+		AlertSuppress:                                      optionalBool(d, "alert_suppress"),
 		AlertSuppressFields:                                d.Get("alert_suppress_fields").(string),
 		AlertSuppressPeriod:                                d.Get("alert_suppress_period").(string),
 		AlertThreshold:                                     d.Get("alert_threshold").(string),
-		AlertTrack:                                         d.Get("alert_track").(bool),
+		AlertTrack:                                         optionalBool(d, "alert_track"),
 		AlertType:                                          d.Get("alert_type").(string),
 		AllowSkew:                                          d.Get("allow_skew").(string),
-		AutoSummarize:                                      d.Get("auto_summarize").(bool),
+		AutoSummarize:                                      optionalBool(d, "auto_summarize"),
 		AutoSummarizeCommand:                               d.Get("auto_summarize_command").(string),
 		AutoSummarizeCronSchedule:                          d.Get("auto_summarize_cron_schedule").(string),
 		AutoSummarizeDispatchEarliestTime:                  d.Get("auto_summarize_dispatch_earliest_time").(string),
@@ -2208,33 +2240,33 @@ func getSavedSearchesConfig(d *schema.ResourceData) (savedSearchesObj *models.Sa
 		AutoSummarizeTimespan:                              d.Get("auto_summarize_timespan").(string),
 		CronSchedule:                                       d.Get("cron_schedule").(string),
 		Description:                                        d.Get("description").(string),
-		Disabled:                                           d.Get("disabled").(bool),
+		Disabled:                                           optionalBool(d, "disabled"),
 		DispatchBuckets:                                    d.Get("dispatch_buckets").(int),
 		DispatchEarliestTime:                               d.Get("dispatch_earliest_time").(string),
 		DispatchIndexEarliest:                              d.Get("dispatch_index_earliest").(string),
 		DispatchIndexLatest:                                d.Get("dispatch_index_latest").(string),
-		DispatchIndexedRealtime:                            d.Get("dispatch_indexed_realtime").(bool),
+		DispatchIndexedRealtime:                            optionalBool(d, "dispatch_indexed_realtime"),
 		DispatchIndexedRealtimeOffset:                      models.FlexInt(d.Get("dispatch_indexed_realtime_offset").(int)),
 		DispatchIndexedRealtimeMinspan:                     models.FlexInt(d.Get("dispatch_indexed_realtime_minspan").(int)),
 		DispatchLatestTime:                                 d.Get("dispatch_latest_time").(string),
-		DispatchLookups:                                    d.Get("dispatch_lookups").(bool),
+		DispatchLookups:                                    optionalBool(d, "dispatch_lookups"),
 		DispatchMaxCount:                                   d.Get("dispatch_max_count").(int),
 		DispatchMaxTime:                                    d.Get("dispatch_max_time").(int),
 		DispatchReduceFreq:                                 d.Get("dispatch_reduce_freq").(int),
-		DispatchRtBackfill:                                 d.Get("dispatch_rt_backfill").(bool),
+		DispatchRtBackfill:                                 optionalBool(d, "dispatch_rt_backfill"),
 		DispatchRtMaximumSpan:                              d.Get("dispatch_rt_maximum_span").(int),
-		DispatchSpawnProcess:                               d.Get("dispatch_spawn_process").(bool),
+		DispatchSpawnProcess:                               optionalBool(d, "dispatch_spawn_process"),
 		DispatchTimeFormat:                                 d.Get("dispatch_time_format").(string),
 		DispatchTTL:                                        d.Get("dispatch_ttl").(string),
 		DisplayView:                                        d.Get("display_view").(string),
-		IsScheduled:                                        d.Get("is_scheduled").(bool),
-		IsVisible:                                          d.Get("is_visible").(bool),
+		IsScheduled:                                        optionalBool(d, "is_scheduled"),
+		IsVisible:                                          optionalBool(d, "is_visible"),
 		MaxConcurrent:                                      d.Get("max_concurrent").(int),
-		RealtimeSchedule:                                   d.Get("realtime_schedule").(bool),
+		RealtimeSchedule:                                   optionalBool(d, "realtime_schedule"),
 		RequestUIDispatchApp:                               d.Get("request_ui_dispatch_app").(string),
 		RequestUIDispatchView:                              d.Get("request_ui_dispatch_view").(string),
-		RestartOnSearchPeerAdd:                             d.Get("restart_on_searchpeer_add").(bool),
-		RunOnStartup:                                       d.Get("run_on_startup").(bool),
+		RestartOnSearchPeerAdd:                             optionalBool(d, "restart_on_searchpeer_add"),
+		RunOnStartup:                                       optionalBool(d, "run_on_startup"),
 		ScheduleWindow:                                     d.Get("schedule_window").(string),
 		SchedulePriority:                                   schedulePriority,
 		Search:                                             d.Get("search").(string),
