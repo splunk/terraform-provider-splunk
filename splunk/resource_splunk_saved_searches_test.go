@@ -962,6 +962,128 @@ func TestAccSplunkSavedSearchesEmailIncludeLinksZero(t *testing.T) {
 	})
 }
 
+const savedSearchesBoolDefaults = `
+resource "splunk_saved_searches" "test" {
+    name                   = "Test Bool Defaults"
+    search                 = "index=_internal | head 1"
+    is_scheduled           = true
+    cron_schedule          = "*/15 * * * *"
+    dispatch_earliest_time = "-15m"
+    dispatch_latest_time   = "now"
+    disabled               = true
+    acl {
+      owner   = "admin"
+      sharing = "app"
+      app     = "search"
+    }
+}
+`
+
+const savedSearchesBoolExplicitFalse = `
+resource "splunk_saved_searches" "test" {
+    name                        = "Test Bool Defaults"
+    search                      = "index=_internal | head 1"
+    is_scheduled                = true
+    cron_schedule               = "*/15 * * * *"
+    dispatch_earliest_time      = "-15m"
+    dispatch_latest_time        = "now"
+    disabled                    = true
+    realtime_schedule           = false
+    restart_on_searchpeer_add   = false
+    dispatch_spawn_process      = false
+    dispatch_lookups            = false
+    action_summary_index_inline = false
+    is_visible                  = false
+    acl {
+      owner   = "admin"
+      sharing = "app"
+      app     = "search"
+    }
+}
+`
+
+// TestAccSplunkSavedSearchesBoolDefaults checks that omitted boolean attributes
+// keep Splunk's defaults (#260) and that an explicit false is still sent.
+func TestAccSplunkSavedSearchesBoolDefaults(t *testing.T) {
+	resourceName := "splunk_saved_searches.test"
+	defaults := resource.ComposeTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceName, "realtime_schedule", "true"),
+		resource.TestCheckResourceAttr(resourceName, "restart_on_searchpeer_add", "true"),
+		resource.TestCheckResourceAttr(resourceName, "dispatch_spawn_process", "true"),
+		resource.TestCheckResourceAttr(resourceName, "dispatch_lookups", "true"),
+		resource.TestCheckResourceAttr(resourceName, "action_summary_index_inline", "true"),
+		resource.TestCheckResourceAttr(resourceName, "is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceName, "alert_digest_mode", "true"),
+	)
+	explicitFalse := resource.ComposeTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceName, "realtime_schedule", "false"),
+		resource.TestCheckResourceAttr(resourceName, "restart_on_searchpeer_add", "false"),
+		resource.TestCheckResourceAttr(resourceName, "dispatch_spawn_process", "false"),
+		resource.TestCheckResourceAttr(resourceName, "dispatch_lookups", "false"),
+		resource.TestCheckResourceAttr(resourceName, "action_summary_index_inline", "false"),
+		resource.TestCheckResourceAttr(resourceName, "is_visible", "false"),
+	)
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+		},
+		Providers:    testAccProviders,
+		CheckDestroy: testAccSplunkSavedSearchesDestroyResources,
+		Steps: []resource.TestStep{
+			{Config: savedSearchesBoolDefaults, Check: defaults},
+			{Config: savedSearchesBoolExplicitFalse, Check: explicitFalse},
+		},
+	})
+}
+
+// TestGetSavedSearchesConfigOmitsUnsetBools checks that an unset boolean is not
+// posted, so Splunk applies its own default, and that an explicit false is.
+func TestGetSavedSearchesConfigOmitsUnsetBools(t *testing.T) {
+	boolKeys := []string{
+		"realtime_schedule",
+		"restart_on_searchpeer_add",
+		"dispatch.spawn_process",
+		"dispatch.lookups",
+		"action.summary_index.inline",
+		"alert.digest_mode",
+		"action.email.track_alert",
+		"action.email.reportIncludeSplunkLogo",
+	}
+	unset := getSavedSearchesConfig(schema.TestResourceDataRaw(t, savedSearches().Schema, map[string]interface{}{
+		"search": "index=main",
+	}))
+	explicit := getSavedSearchesConfig(schema.TestResourceDataRaw(t, savedSearches().Schema, map[string]interface{}{
+		"search":                                  "index=main",
+		"realtime_schedule":                       false,
+		"restart_on_searchpeer_add":               false,
+		"dispatch_spawn_process":                  false,
+		"dispatch_lookups":                        false,
+		"action_summary_index_inline":             false,
+		"is_visible":                              false,
+		"alert_digest_mode":                       false,
+		"action_email_track_alert":                false,
+		"action_email_report_include_splunk_logo": false,
+	}))
+	for name, tc := range map[string]struct {
+		config *models.SavedSearchObject
+		want   string
+	}{
+		"unset":    {unset, ""},
+		"explicit": {explicit, "false"},
+	} {
+		for _, form := range []url.Values{savedSearchFormValues(t, tc.config), savedSearchUpdateFormValues(t, tc.config)} {
+			for _, key := range boolKeys {
+				if tc.want == "" && form.Has(key) {
+					t.Errorf("%s: %s = %q was posted, want it omitted", name, key, form.Get(key))
+				}
+				if tc.want != "" && form.Get(key) != tc.want {
+					t.Errorf("%s: %s = %q, want %q", name, key, form.Get(key), tc.want)
+				}
+			}
+		}
+	}
+}
+
 func TestAccSplunkSavedSearchesDispatchIndexCleared(t *testing.T) {
 	resourceName := "splunk_saved_searches.test"
 	window := resource.ComposeTestCheckFunc(
