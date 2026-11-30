@@ -1,4 +1,4 @@
-## Unreleased
+## 1.6.4
 * Fix: `splunk_saved_searches` no longer sends `false` for boolean attributes that are not set (#260). A new saved search was created with `realtime_schedule`, `restart_on_searchpeer_add`, `dispatch_spawn_process`, `dispatch_lookups`, `action_summary_index_inline`, `alert_digest_mode`, `action_email_track_alert`, `action_email_width_sort_columns`, `action_script_track_alert`, and `action_email_report_include_splunk_logo` set to `false`, which overrides Splunk's default of `true`. Unset booleans are now omitted so Splunk applies its default; an explicit `false` is still sent. Searches already created by an earlier provider version keep the stored `false` until the attribute is set to `true`. `action_populate_lookup`, `action_rss`, and `action_script` are no longer posted as `false` on every apply
 
 ## 1.6.3
