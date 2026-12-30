@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -1107,6 +1108,109 @@ func TestAccSplunkSavedSearchesDispatchIndexCleared(t *testing.T) {
 			{Config: savedSearchesDispatchIndexEmpty, Check: cleared},
 		},
 	})
+}
+
+// savedSearchesHeredoc ends each value with the newline a heredoc adds (#167).
+func savedSearchesHeredoc(limit int) string {
+	return fmt.Sprintf(`
+resource "splunk_saved_searches" "test" {
+    name = "Test Heredoc"
+    actions = "email"
+    action_email_to = "splunk@splunk.com"
+    search = <<-EOT
+      index=main
+
+      | head %d
+    EOT
+    description = <<-EOT
+      Managed via Terraform
+    EOT
+    action_email_message_alert = <<-EOT
+      The alert condition for '$name$' was triggered.
+
+      $result._raw$
+    EOT
+    action_email_message_report = <<-EOT
+      The scheduled report '$name$' has run.
+    EOT
+    action_logevent_param_event = <<-EOT
+      $result._raw$
+    EOT
+}
+`, limit)
+}
+
+func TestAccSplunkSavedSearchesHeredoc(t *testing.T) {
+	// Splunk reads the .conf files again, as it does on a restart.
+	reload := func() {
+		client, err := newTestClient()
+		if err != nil {
+			t.Fatal(err)
+		}
+		endpoint := client.BuildSplunkURL(nil, "servicesNS", "nobody", "search", "saved", "searches", "_reload")
+		resp, err := client.Post(endpoint, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+	searchMatches := func(limit int) resource.TestCheckFunc {
+		return resource.TestMatchResourceAttr("splunk_saved_searches.test", "search",
+			regexp.MustCompile(fmt.Sprintf(`^index=main\n\n\| head %d\n?$`, limit)))
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+		},
+		Providers:    testAccProviders,
+		CheckDestroy: testAccSplunkSavedSearchesDestroyResources,
+		// Each step also fails if a plan after it is not empty.
+		Steps: []resource.TestStep{
+			{Config: savedSearchesHeredoc(1), Check: searchMatches(1)},
+			{Config: savedSearchesHeredoc(2), Check: searchMatches(2)},
+			{PreConfig: reload, Config: savedSearchesHeredoc(2), PlanOnly: true},
+		},
+	})
+}
+
+func TestSavedSearchesIgnoresConfWhitespace(t *testing.T) {
+	tests := []struct {
+		name, stored, config string
+		wantChange           bool
+	}{
+		{"heredoc newline", "index=main\n| head 1", "index=main\n| head 1\n", false},
+		{"newline kept until a reload", "index=main\n", "index=main", false},
+		{"surrounding whitespace", "index=main", "\n  index=main \t\n\n", false},
+		{"crlf", "index=main\n| head 1", "index=main\r\n| head 1\r\n", false},
+		{"text", "index=main", "index=other\n", true},
+		{"inner blank line", "index=main\n| head 1", "index=main\n\n| head 1", true},
+		{"inner trailing space", "index=main\n| head 1", "index=main \n| head 1", true},
+		{"inner indentation", "index=main\n| head 1", "index=main\n  | head 1", true},
+	}
+	attrs := []string{"search", "description", "action_email_message_alert", "action_jira_service_desk_param_jira_description"}
+	for _, tt := range tests {
+		for _, attr := range attrs {
+			t.Run(tt.name+"/"+attr, func(t *testing.T) {
+				config := map[string]interface{}{"name": "alert", "search": "index=main"}
+				config[attr] = tt.config
+				state := &terraform.InstanceState{ID: "alert", Attributes: map[string]string{
+					"id": "alert", "name": "alert", "search": "index=main",
+				}}
+				state.Attributes[attr] = tt.stored
+				diff, err := savedSearches().Diff(state, terraform.NewResourceConfigRaw(config), nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				changed := false
+				if diff != nil {
+					_, changed = diff.Attributes[attr]
+				}
+				if changed != tt.wantChange {
+					t.Errorf("stored %q, config %q: change planned = %t, want %t", tt.stored, tt.config, changed, tt.wantChange)
+				}
+			})
+		}
+	}
 }
 
 func testAccSplunkSavedSearchesDestroyResources(s *terraform.State) error {
