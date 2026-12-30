@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/helper/validation"
@@ -17,6 +18,29 @@ import (
 func suppressDefault(defaultValue string) schema.SchemaDiffSuppressFunc {
 	return func(k, old, new string, d *schema.ResourceData) bool {
 		return old == defaultValue && new == ""
+	}
+}
+
+// suppressConfWhitespace ignores differences that Splunk does not keep when it
+// stores a value in a .conf file: whitespace around the value and CRLF line
+// endings. The newline that ends a heredoc is dropped on create. After an update
+// it is returned until Splunk reloads the file, so the drift can appear days later.
+func suppressConfWhitespace(k, old, new string, d *schema.ResourceData) bool {
+	return normalizeConfWhitespace(old) == normalizeConfWhitespace(new)
+}
+
+func normalizeConfWhitespace(value string) string {
+	return strings.Trim(strings.ReplaceAll(value, "\r\n", "\n"), " \t\r\n")
+}
+
+func suppressAny(funcs ...schema.SchemaDiffSuppressFunc) schema.SchemaDiffSuppressFunc {
+	return func(k, old, new string, d *schema.ResourceData) bool {
+		for _, suppress := range funcs {
+			if suppress(k, old, new, d) {
+				return true
+			}
+		}
+		return false
 	}
 }
 
@@ -66,10 +90,11 @@ func savedSearches() *schema.Resource {
 					"A Splunk token such as $result.severity$ is also accepted; Splunk expands it when the alert triggers.",
 			},
 			"action_snow_event_param_description": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "	A brief description of the event.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "	A brief description of the event.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_snow_event_param_ci_identifier": {
 				Type:        schema.TypeString,
@@ -84,6 +109,7 @@ func savedSearches() *schema.Resource {
 				Description: "The custom fields which are configured at the ServiceNow Instance. " +
 					"You can pass the custom fields and their values in the || separated format. For example, custom_field1=value1||custom_field2=value2||..." +
 					"custom_fields used must be present in the em_event table of ServiceNow.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_snow_event_param_additional_info": {
 				Type:     schema.TypeString,
@@ -95,6 +121,7 @@ func savedSearches() *schema.Resource {
 					"You can find the resulting full URL for navigation from ServiceNow to the Splunk platform search by clicking Splunk Drilldown in the event page in ServiceNow. See an example below. " +
 					"Note that if you create events using the commands snowevent or snoweventstream, you must supply the URL in this field." +
 					"You can pass the URL of Splunk as url=<value>. You can also pass other fields and their values by || separated key-value format. For example, url=<value>||k1=v1||k2=v2||....",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_email": {
 				Type:     schema.TypeBool,
@@ -219,16 +246,18 @@ func savedSearches() *schema.Resource {
 					"Specifies the maximum amount of time the execution of an email action takes before the action is aborted. Defaults to 5m.",
 			},
 			"action_email_message_alert": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Message sent in the emailed alert. Defaults to: The alert condition for '$name$' was triggered.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "Message sent in the emailed alert. Defaults to: The alert condition for '$name$' was triggered.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_email_message_report": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Message sent in the emailed report. Defaults to: The scheduled report '$name$' has run.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "Message sent in the emailed report. Defaults to: The scheduled report '$name$' has run.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_email_pdfview": {
 				Type:        schema.TypeString,
@@ -351,10 +380,11 @@ func savedSearches() *schema.Resource {
 					"Only valid if format=text.",
 			},
 			"action_pagerduty_custom_details": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "The PagerDuty custom details information.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "The PagerDuty custom details information.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_pagerduty_integration_key": {
 				Type:      schema.TypeString,
@@ -600,10 +630,11 @@ func savedSearches() *schema.Resource {
 				Description: "Enabled event logging.",
 			},
 			"action_logevent_param_event": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Event text for the logged event entry.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "Event text for the logged event entry.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_logevent_param_host": {
 				Type:        schema.TypeString,
@@ -650,14 +681,16 @@ func savedSearches() *schema.Resource {
 				Description: "Enter the XSOAR incident name.",
 			},
 			"action_create_xsoar_incident_param_details": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Enter the XSOAR incident details.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Enter the XSOAR incident details.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_create_xsoar_incident_param_custom_fields": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Enter the XSOAR incident custom_fields.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Enter the XSOAR incident custom_fields.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_create_xsoar_incident_param_severity": {
 				Type:        schema.TypeString,
@@ -689,12 +722,13 @@ func savedSearches() *schema.Resource {
 				Type:             schema.TypeString,
 				Optional:         true,
 				Description:      "Optionally include a message attachment. Valid values are message, alert_link, or none",
-				DiffSuppressFunc: suppressDefault("none"),
+				DiffSuppressFunc: suppressAny(suppressDefault("none"), suppressConfWhitespace),
 			},
 			"action_slack_param_message": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Enter the chat message to send to the Slack channel. The message can include tokens that insert text based on the results of the search.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Enter the chat message to send to the Slack channel. The message can include tokens that insert text based on the results of the search.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_slack_param_webhook_url_override": {
 				Type:        schema.TypeString,
@@ -723,9 +757,10 @@ func savedSearches() *schema.Resource {
 				Description: "Specify a custom bot emoji for the Slack App alert.",
 			},
 			"action_slack_app_alert_integration_param_message": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Enter the chat message to send to the Slack channel. The message can include tokens that insert text based on the results of the search.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Enter the chat message to send to the Slack channel. The message can include tokens that insert text based on the results of the search.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_jira_service_desk_param_account": {
 				Type:        schema.TypeString,
@@ -757,7 +792,7 @@ func savedSearches() *schema.Resource {
 				Type:             schema.TypeString,
 				Optional:         true,
 				Description:      "Enter the description of issue created",
-				DiffSuppressFunc: suppressDefault("The alert condition for '$name$' was triggered."),
+				DiffSuppressFunc: suppressAny(suppressDefault("The alert condition for '$name$' was triggered."), suppressConfWhitespace),
 			},
 			"action_jira_service_desk_param_jira_dedup": {
 				Type:        schema.TypeString,
@@ -765,9 +800,10 @@ func savedSearches() *schema.Resource {
 				Description: "Enables Jira ticket deduplication",
 			},
 			"action_jira_service_desk_param_jira_customfields": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Enter custom fields data for the issue created",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Enter custom fields data for the issue created",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_victorops_param_message_type": {
 				Type:     schema.TypeString,
@@ -788,9 +824,10 @@ func savedSearches() *schema.Resource {
 				Description: "Unique identifier for the affected entity.",
 			},
 			"action_victorops_param_state_message": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Description: "Message describing the current state of the entity.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Description:      "Message describing the current state of the entity.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"action_victorops_param_record_id": {
 				Type:        schema.TypeString,
@@ -855,10 +892,11 @@ func savedSearches() *schema.Resource {
 				Description: "Name of the AI agent to run, as configured in the Splunk AI Toolkit app.",
 			},
 			"action_run_aiagent_param_prompt": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Prompt passed to the AI agent.",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "Prompt passed to the AI agent.",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"alert_digest_mode": {
 				Type:     schema.TypeBool,
@@ -1046,10 +1084,11 @@ func savedSearches() *schema.Resource {
 					"For example: */5 * * * * causes the search to execute every 5 minutes. ",
 			},
 			"description": {
-				Type:        schema.TypeString,
-				Optional:    true,
-				Computed:    true,
-				Description: "Human-readable description of this saved search. Defaults to empty string. ",
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				Description:      "Human-readable description of this saved search. Defaults to empty string. ",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"disabled": {
 				Type:     schema.TypeBool,
@@ -1260,9 +1299,10 @@ func savedSearches() *schema.Resource {
 				Description: "When true, omit schedule_priority from create/update API calls and do not sync it on read. Defaults to false for Splunk Enterprise. Set to true on Splunk Cloud when updates fail with schedule_priority is not supported by this handler.",
 			},
 			"search": {
-				Type:        schema.TypeString,
-				Required:    true,
-				Description: "Required when creating a new search",
+				Type:             schema.TypeString,
+				Required:         true,
+				Description:      "Required when creating a new search",
+				DiffSuppressFunc: suppressConfWhitespace,
 			},
 			"vsid": {
 				Type:        schema.TypeString,
